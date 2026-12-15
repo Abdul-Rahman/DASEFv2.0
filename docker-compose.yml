@@ -1,0 +1,46 @@
+services:
+  api:
+    build: .
+    environment:
+      LLM_MODE: ${LLM_MODE:-mock}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.0-flash}
+      OPA_URL: http://opa:8181
+      AUTH_URL: http://auth:8001
+      DASEF_SERVICE_TOKEN: ${DASEF_SERVICE_TOKEN:-change-this-demo-service-token}
+      REQUEST_TIMEOUT: 3
+    ports:
+      - "8000:8000"
+    depends_on:
+      - opa
+      - auth
+    networks: [dasef]
+    restart: unless-stopped
+
+  auth:
+    build: .
+    command: ["uvicorn", "auth_service.main:app", "--host", "0.0.0.0", "--port", "8001"]
+    environment:
+      DASEF_SERVICE_TOKEN: ${DASEF_SERVICE_TOKEN:-change-this-demo-service-token}
+    expose:
+      - "8001"
+    networks: [dasef]
+    restart: unless-stopped
+
+  opa:
+    image: openpolicyagent/opa:1.4.2
+    command:
+      - "run"
+      - "--server"
+      - "--addr=0.0.0.0:8181"
+      - "/policies"
+    volumes:
+      - ./opa:/policies:ro
+    expose:
+      - "8181"
+    networks: [dasef]
+    restart: unless-stopped
+
+networks:
+  dasef:
+    driver: bridge
