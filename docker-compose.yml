@@ -4,7 +4,8 @@ services:
     environment:
       LLM_MODE: ${LLM_MODE:-mock}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.0-flash}
+      # GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.0-flash}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.6-flash}
       OPA_URL: http://opa:8181
       AUTH_URL: http://auth:8001
       DASEF_SERVICE_TOKEN: ${DASEF_SERVICE_TOKEN:-change-this-demo-service-token}
